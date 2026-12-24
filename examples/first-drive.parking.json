@@ -1,0 +1,117 @@
+{
+  "format": "parking-lab-content",
+  "schemaVersion": "1.0.0",
+  "packId": "parking-lab.example.first-drive",
+  "contentVersion": "1.0.0",
+  "title": "First Drive — Format Example",
+  "description": "A one-stage authoring example, not a shipped campaign. Geometry requires testing in the future game engine.",
+  "author": "Parking Lab",
+  "vehicles": [
+    {
+      "id": "silver-sedan",
+      "name": "Silver Family Sedan",
+      "baseVehicleId": "builtin:family-sedan",
+      "color": "#B8BDC4",
+      "equipment": { "backupCamera": true, "parkingSensors": false },
+      "repairCostFactor": 1.0
+    }
+  ],
+  "cards": [],
+  "scenarios": [
+    {
+      "id": "driveway",
+      "title": "Home Sweet Driveway — Example",
+      "briefing": "Drive into the marked space, stop, and secure the car.",
+      "bounds": { "minX": -20, "minY": -20, "maxX": 20, "maxY": 25 },
+      "spawn": {
+        "pose": { "x": 0, "y": -10, "z": 0, "headingDeg": 0 },
+        "defaultVehicleId": "silver-sedan"
+      },
+      "environment": {
+        "lighting": "day",
+        "weather": "clear",
+        "intensity": 0,
+        "windMps": 0,
+        "windHeadingDeg": 0,
+        "visibilityM": 200
+      },
+      "surfaces": [
+        {
+          "id": "ground",
+          "rect": { "x": 0, "y": 2.5, "width": 40, "length": 45, "headingDeg": 0 },
+          "elevationM": 0,
+          "gradeX": 0,
+          "gradeY": 0,
+          "profile": "dry-asphalt",
+          "priority": 0
+        }
+      ],
+      "objects": [
+        {
+          "id": "house",
+          "prefab": "building",
+          "pose": { "x": 0, "y": 19, "z": 0, "headingDeg": 0 },
+          "widthM": 10,
+          "lengthM": 6,
+          "heightM": 5,
+          "solid": true,
+          "color": "#E7D8BD"
+        }
+      ],
+      "spaces": [
+        {
+          "id": "driveway-bay",
+          "rect": { "x": 0, "y": 8, "width": 4.5, "length": 10, "headingDeg": 0 },
+          "kind": "driveway",
+          "acceptedHeadingsDeg": [0, 180],
+          "headingToleranceDeg": 10
+        }
+      ],
+      "routes": [],
+      "actors": [],
+      "objectives": [
+        {
+          "id": "park-and-secure",
+          "type": "park",
+          "label": "Park inside the driveway space",
+          "spaceIds": ["driveway-bay"],
+          "headingToleranceDeg": 10,
+          "marginM": 0.15,
+          "maxSpeedMps": 0.05,
+          "holdSeconds": 1.5,
+          "requireSecured": true
+        }
+      ],
+      "triggers": [],
+      "scoring": { "completionPoints": 1000, "safetyCap": 250, "placementCap": 100, "conditionFactor": 1.0 },
+      "hints": [
+        {
+          "id": "brake-cue",
+          "objectiveId": "park-and-secure",
+          "text": "Use the brake to control the final approach.",
+          "minIdleSeconds": 20,
+          "minFailedAttempts": 1,
+          "overlay": "none"
+        }
+      ],
+      "extensions": { "parking-lab.editor": { "gridSizeM": 0.5 } }
+    }
+  ],
+  "campaigns": [
+    {
+      "id": "first-drive",
+      "title": "First Drive — Example Campaign",
+      "description": "A minimal single-stage campaign demonstrating independent progression identity.",
+      "progressionRevision": 1,
+      "defaultVehicleId": "silver-sedan",
+      "alternativeVehicles": [
+        { "vehicleId": "builtin:sedan-alt" },
+        { "vehicleId": "builtin:midsize-suv" },
+        { "vehicleId": "builtin:large-truck" }
+      ],
+      "specialtyPool": ["builtin:microcar", "builtin:offroader", "builtin:supercar", "builtin:angular-pickup"],
+      "stages": [{ "id": "first-stop", "scenarioId": "driveway" }],
+      "cardPool": []
+    }
+  ]
+}
