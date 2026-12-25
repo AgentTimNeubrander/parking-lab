@@ -38,7 +38,9 @@ Built-in IDs used by v1 examples and the initial catalogs must include `builtin:
 
 ## 3. Vehicles
 
-A vehicle entry requires `id`, `name`, and `baseVehicleId` (a built-in vehicle reference). Optional `color`, `class`, `dimensions`, `dynamics`, `equipment`, and `repairCostFactor` override that base. This inheritance is only one level and cannot form cycles. Model geometry must be procedurally adjustable to the supplied dimensions; report unsupported overrides rather than silently distorting wheel positions.
+A vehicle entry requires `id`, `name`, and `baseVehicleId` (a built-in vehicle reference). Optional `color`, `class`, `dimensions`, `dynamics`, `equipment`, `appearance`, and `repairCostFactor` override that base. This inheritance is only one level and cannot form cycles. Model geometry must be procedurally adjustable to the supplied dimensions; report unsupported overrides rather than silently distorting wheel positions.
+
+`appearance` optionally overrides `style` (`sedan`, `hatch`, `suv`, `pickup`, `van`, `sport`, `offroad`, `angular`, `limousine`), `twoTone` (boolean), `wheelRadius` (0.2–0.6 meters), `roofRack` (boolean), and `spoiler` (boolean). Each style uses a distinct procedural body and cabin silhouette. Actual body dimensions and axle locations remain the collision/physics source of truth; visual style does not secretly change them. Missing appearance fields inherit from the base vehicle.
 
 `dimensions`, when supplied, is a complete object: `lengthM`, `widthM`, `heightM`, `wheelbaseM`, `trackM`, `frontOverhangM`, `rearOverhangM`. Length equals wheelbase plus both overhangs to within 0.01 m; track is less than body width. All are positive. Rear axle y is `-lengthM/2 + rearOverhangM`; front axle y adds wheelbase. These are not independent hidden model offsets.
 
@@ -64,7 +66,7 @@ Optional: `description`, `tags` (array of strings), `requiredVehicleClass` (one 
 
 `routes`: entries `{ "id", "waypoints": [Waypoint, ...], "loop": boolean }`. At least two waypoints. A waypoint is `{ "pose": Pose, "targetSpeedMps": nonnegative number, "gear": "D"|"R", "waitSeconds": nonnegative number }`. NPC paths must be physically feasible for their vehicles; positions are guidance points, not teleport instructions. A gear reversal requires a stop. On a nonloop route, the actor stops at the final waypoint unless a trigger despawns it at an exit zone.
 
-`actors`: entries `{ "id", "kind", "prefab", "pose": Pose, "routeId"?, "initialState", "behavior", "initialSpaceId"? }`. Kind is `driver` or `pedestrian`; prefab is a vehicle reference or `pedestrian`/`pedestrian-cart`. Initial state is `parked`, `waiting`, or `following-route`. Behavior is `courteous`, `cautious`, `distracted-reverse`, or `crossing`. A following-route actor requires a route. `distracted-reverse` may overlook the player but obeys scenario fairness/visibility bounds. Relaxed's pedestrian safety intervention is always engine-controlled. Occupancy derives from actual actor poses; authors cannot free an occupied bay by flipping a flag.
+`actors`: entries `{ "id", "kind", "prefab", "pose": Pose, "routeId"?, "initialState", "behavior", "initialSpaceId"? }`. Kind is `driver`, `pedestrian`, or `animal`; prefab is a vehicle reference or `pedestrian`/`pedestrian-cart`. Initial state is `parked`, `waiting`, or `following-route`. Behavior is `courteous`, `cautious`, `distracted-reverse`, or `crossing`. A following-route actor requires a route. `distracted-reverse` may overlook the player but obeys scenario fairness/visibility bounds. Relaxed's pedestrian safety intervention is always engine-controlled. Occupancy derives from actual actor poses; authors cannot free an occupied bay by flipping a flag.
 
 ## 5. Objectives, triggers, and runtime semantics
 
@@ -117,7 +119,7 @@ Category is `benefit`, `tradeoff`, or `challenge`. Duration is `next-stage`, `ru
 - `{ "type": "environment", "environment": Environment }`
 - `{ "type": "condition-factor", "factor": 1..1.25 }` (total resolved factor capped by engine at 1.50).
 - `{ "type": "repair-factor", "factor": 0.5..1.5 }` (bounded engine scoring modifier only).
-- `{ "type": "offer-vehicle", "vehicleId": reference, "slot": "default"|"specialty" }` (replace that offered slot for the stated duration; all five remain distinct).
+- `{ "type": "offer-vehicle", "vehicleId": reference, "slot": "default"|"specialty" }` (switch the selected vehicle and replace that offered slot for the rest of the run; all five remain distinct).
 - `{ "type": "traffic-profile", "profile": "quiet"|"normal"|"busy" }` (selects authored compatible traffic variants; cannot arbitrarily add actors).
 - `{ "type": "retry-credit", "count": integer 1..2 }` (for eligible stage-restart incidents only; cannot erase serious pedestrian/safety failure).
 
@@ -155,3 +157,9 @@ Export should be deterministic in field ordering and preserve IDs. External edit
 ## 10. Save files are separate
 
 Progress exports use a different discriminator, `parking-lab-save`, and separate versioned schema. They include pinned content snapshots or their full installed packs, selected vehicles, random generator state, offers, chosen cards, effect durations, reroll/skip counts, stage-entry and safe-checkpoint simulation states, incident ledger, scores, and per-campaign progression. Content imports must never be mistaken for progress grants. At ascension, only the ascension count's score effect persists as a gameplay benefit; historical results are informational.
+
+### Animal actors
+
+An actor with `kind: "animal"`, `prefab: "squirrel"`, and `behavior: "darting"` uses ordinary routes and triggers. Squirrels can dart across an aisle, scurry away from a nearby car, and reward a safe yield. They do not cause physical vehicle damage or pedestrian-style run failures. The built-in Pick Your Spot and Snow Place Like Home stages include an approach-triggered squirrel.
+
+Vehicle-change cards select the replacement immediately for the next stage and keep it selected for subsequent stages. A later vehicle card or an explicit garage selection can change it again. Run-duration effects remain active through stage retries and expire when the run ends; `next-stage` effects expire only after that stage is completed. The card UI distinguishes “NEXT STOP ONLY” from “REST OF THIS RUN”.
