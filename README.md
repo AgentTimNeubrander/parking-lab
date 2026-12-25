@@ -22,7 +22,9 @@ npm run build   # write dist/
 
 ## Publishing
 
-The `Test and publish Parking Lab` workflow runs tests, builds the self-contained site, then deploys only `dist/` to GitHub Pages on pushes to `main`. Repository Settings → Pages uses **GitHub Actions**. The source repository stays private; the published game is public.
+The `Test and publish Parking Lab` workflow runs tests, builds the self-contained site, then deploys only `dist/` to GitHub Pages on pushes to `main`. Repository Settings → Pages uses **GitHub Actions**. The published game is public; repository visibility is a separate GitHub setting.
+
+Play: https://agenttimneubrander.github.io/parking-lab/
 
 On iPhone/iPad, open the published HTTPS URL in Safari and use Share → Add to Home Screen for the offline installation. Wait for **Ready offline** before disconnecting. Landscape provides more room for touch controls.
 
