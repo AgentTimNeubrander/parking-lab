@@ -14,7 +14,8 @@ const definitions = [
   ['sports','Sunday','Classic sports coupe','sports','#bd584a',4.42,1.83,1.28,2.57,1.8,1.08],
   ['limousine','The Occasion','A very long entrance','limousine','#292e38',7.2,1.92,1.5,4.9,2.4,1.30],
   ['pickup','Day Job','Short-bed pickup','pickup','#7393a0',5.30,2,1.82,3.2,1.05,1.17],
-  ['luxury','Executive','Luxury SUV','large-suv','#403b49',5.2,2.08,1.87,3.10,2.6,1.20]
+  ['luxury','Executive','Luxury SUV','large-suv','#403b49',5.2,2.08,1.87,3.10,2.6,1.20],
+  ['ians-whip',"Ian's Whip",'Red Civic-inspired sport hatch','hatchback','#c92332',4.52,1.80,1.43,2.70,1.05,1.04]
 ];
 export const vehicles=definitions.map(([slug,name,subtitle,cls,color,lengthM,widthM,heightM,wheelbaseM,repairCostFactor,challenge])=>({
   id:`builtin:${slug}`,name,subtitle,class:cls,color,lengthM,widthM,heightM,wheelbaseM,trackM:widthM-.24,
@@ -24,6 +25,7 @@ export const vehicles=definitions.map(([slug,name,subtitle,cls,color,lengthM,wid
   appearance:{style:slug==='angular-pickup'?'angular':cls==='micro'?'hatch':cls==='offroad'?'offroad':['pickup','large-truck'].includes(cls)?'pickup':cls==='van'?'van':['sports','supercar'].includes(cls)?'sport':cls==='limousine'?'limousine':cls.includes('suv')||cls==='minivan'?'suv':cls==='hatchback'?'hatch':'sedan',twoTone:['microcar','offroader'].includes(slug),wheelRadius:cls==='offroad'?.42:cls.includes('truck')||cls==='pickup'?.40:['sports','supercar'].includes(cls)?.32:.35,roofRack:['offroader','family-suv'].includes(slug),spoiler:cls==='supercar'}
 }));
 export const getVehicle=id=>vehicles.find(v=>v.id===id)||vehicles[0];
+Object.assign(getVehicle('builtin:ians-whip').appearance,{style:'fastback',blackWheels:true,roofSpoiler:true,boomerangLights:true});
 export const profiles={'dry-asphalt':.95,'wet-asphalt':.65,'packed-snow':.32,ice:.12,gravel:.55};
 export const environment=(weather='clear',lighting='day')=>({weather,lighting,intensity:weather==='clear'?0:.65,windMps:weather==='storm'?18:0,windHeadingDeg:70,visibilityM:weather==='fog'?30:weather==='storm'?45:180});
 export const pose=(x,y,headingDeg=0)=>({x,y,z:0,headingDeg});
@@ -69,9 +71,11 @@ function traffic(s,{pedestrians=0,drivers=0,reverse=false}={}){
   }
   for(let i=0;i<drivers;i++){
     const id='driver-'+i,routeId='drive-'+i;
-    const y=-3-i*4;
-    s.routes.push({id:routeId,loop:true,waypoints:[{pose:pose(-23,y,90),targetSpeedMps:2,gear:'D',waitSeconds:2},{pose:pose(22,y,90),targetSpeedMps:2,gear:'D',waitSeconds:5},{pose:pose(22,-13,180),targetSpeedMps:1.5,gear:'D',waitSeconds:1},{pose:pose(-23,-13,270),targetSpeedMps:2,gear:'D',waitSeconds:1}]});
-    s.actors.push({id,kind:'driver',prefab:'builtin:sedan-alt',pose:pose(-23,y,90),routeId,initialState:'following-route',behavior:'courteous'});
+    const x=24+i*14,y=-13.5;
+    // Through traffic uses a separate one-way lane; backing cars have room to merge.
+    s.routes.push({id:routeId,loop:false,waypoints:[{pose:pose(x,y,270),targetSpeedMps:0,gear:'D',waitSeconds:1},{pose:pose(-35,y,270),targetSpeedMps:1.6,gear:'D',waitSeconds:0}]});
+    s.actors.push({id,kind:'driver',prefab:'builtin:sedan-alt',pose:pose(x,y,270),routeId,initialState:'following-route',behavior:'courteous'});
+    s.triggers.push({id:id+'-exit',when:{type:'actor-route-complete',actorId:id},actions:[{type:'despawn',actorId:id,exitZone:rect(-36,y,12,8)}],once:true});
   }
   if(reverse){
     s.routes.push({id:'opposite-exit',loop:false,waypoints:[{pose:pose(3,-15,180),targetSpeedMps:0,gear:'R',waitSeconds:4},{pose:pose(3,-5,180),targetSpeedMps:1.1,gear:'R',waitSeconds:3},{pose:pose(16,-5,90),targetSpeedMps:1.6,gear:'D',waitSeconds:0}]});
@@ -128,8 +132,9 @@ for(const sceneId of ['pick','snow']){
  for(const [id,sp,vehicle,delay]of[['tiny-departure',s.spaces.find(sp=>sp.id==='too-small'),'builtin:sports',4],['suitable-departure',large,'builtin:family-suv',30]]){
   const routeId=id+'-route';
   s.actors.push({id,kind:'driver',prefab:vehicle,pose:pose(sp.rect.x,sp.rect.y,0),routeId,initialState:'waiting',behavior:'courteous',initialSpaceId:sp.id});sp.initialOccupantActorId=id;
-  s.routes.push({id:routeId,loop:false,waypoints:[{pose:pose(sp.rect.x,sp.rect.y,0),targetSpeedMps:0,gear:'R',waitSeconds:0},{pose:pose(sp.rect.x,-7,0),targetSpeedMps:1.15,gear:'R',waitSeconds:2},{pose:pose(25,-6,90),targetSpeedMps:1.6,gear:'D',waitSeconds:0}]});
+  s.routes.push({id:routeId,loop:false,waypoints:[{pose:pose(sp.rect.x,sp.rect.y,0),targetSpeedMps:0,gear:'R',waitSeconds:0},{pose:pose(sp.rect.x,-11,0),targetSpeedMps:1.15,gear:'R',waitSeconds:2},{pose:pose(35,-8,90),targetSpeedMps:1.6,gear:'D',waitSeconds:0}]});
   s.triggers.push({id:id+'-start',when:{type:'elapsed',seconds:delay},actions:[{type:'start-route',actorId:id,routeId}],once:true});
+  s.triggers.push({id:id+'-exit',when:{type:'actor-route-complete',actorId:id},actions:[{type:'despawn',actorId:id,exitZone:rect(36,-8,14,20)}],once:true});
  }
 }
 export const campaigns=[
@@ -137,4 +142,4 @@ export const campaigns=[
  {id:'everyday-errands',title:'Everyday Errands',subtitle:'Life happens in parking lots.',description:'Seven stops through the wonderfully ordinary.',icon:'02',color:'#9db7a3',defaultVehicleId:'builtin:family-suv',stages:scenarios.slice(3,10).map(s=>({id:s.id,scenarioId:s.id}))},
  {id:'parking-adventure',title:'Parking Adventure',subtitle:'A bigger car. A bigger adventure.',description:'Busy lots, wild weather, and a very long pickup.',icon:'03',color:'#c59075',defaultVehicleId:'builtin:large-truck',stages:scenarios.slice(10).map(s=>({id:s.id,scenarioId:s.id}))}
 ].map(c=>({...c,progressionRevision:1,alternativeVehicles:[{vehicleId:'builtin:sedan-alt'},{vehicleId:'builtin:midsize-suv'},{vehicleId:c.defaultVehicleId==='builtin:large-truck'?'builtin:angular-pickup':'builtin:large-truck'}],specialtyPool:['builtin:microcar','builtin:offroader','builtin:supercar','builtin:limousine'],cardPool:[]}));
-export const builtinPack={format:'parking-lab-content',schemaVersion:'1.0.0',packId:'parking-lab.builtin',contentVersion:'1.0.0',title:'Parking Lab',vehicles:[],cards:[],scenarios,campaigns};
+export const builtinPack={format:'parking-lab-content',schemaVersion:'1.0.0',packId:'parking-lab.builtin',contentVersion:'1.1.0',title:'Parking Lab',vehicles:[],cards:[],scenarios,campaigns};

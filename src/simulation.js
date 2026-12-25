@@ -49,7 +49,8 @@ export class Simulation {
     const prev={...a.car};stepVehicle(a.car,v,{analogSteer:true,steer:clamp(err*direction*2,-1,1),throttle:Math.abs(a.car.speed)<targetSpeed?.4:0,brake:cautious?1:Math.abs(a.car.speed)>targetSpeed?.3:0},dt,this.scene.surfaces);
     const protectStoppedPlayer=Math.abs(this.car.speed)<.15||a.behavior!=='distracted-reverse';
     const playerBlocked=protectStoppedPlayer&&overlap(footprint(a.car,v),footprint(this.car,this.vehicle),.65);
-    if(hits(a.car,v,this.scene.objects)||playerBlocked){a.car={...prev,speed:0,vx:0,vy:0};}
+    const trafficBlocked=this.actors.some(other=>other!==a&&!other.removed&&other.kind==='driver'&&overlap(footprint(a.car,v),footprint(other.car,this.resolveVehicle(other.prefab)),.18));
+    if(hits(a.car,v,this.scene.objects)||playerBlocked||trafficBlocked){a.car={...prev,speed:0,vx:0,vy:0};}
    }
    a.car.z=groundHeight(a.car,this.scene.surfaces);
    if(distPlayer<12&&Math.abs(this.car.speed)<.2&&!this.yielded.includes(a.id)&&this.potentialConflict(a)){

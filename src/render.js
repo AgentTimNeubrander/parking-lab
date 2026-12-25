@@ -11,13 +11,13 @@ export function carModel(v){
  const panel=m=>{m.material=m.material.clone();g.add(m);g.userData.panels.push(m);return m;};
  // Each profile is a side silhouette (longitudinal position, height); extrude across the track.
  const profile=(points,width,color)=>{const shape=new THREE.Shape();points.forEach(([z,y],i)=>i?shape.lineTo(z*l,y*h):shape.moveTo(z*l,y*h));shape.closePath();const geo=new THREE.ExtrudeGeometry(shape,{depth:width,bevelEnabled:false,steps:1});geo.rotateY(-Math.PI/2);geo.translate(width/2,0,0);const m=new THREE.Mesh(geo,mat(color));m.castShadow=true;m.receiveShadow=true;return m;};
- const truck=['pickup','angular'].includes(style),van=style==='van',sport=style==='sport',hatch=style==='hatch',offroad=style==='offroad',suv=style==='suv';
+ const truck=['pickup','angular'].includes(style),van=style==='van',sport=style==='sport',hatch=style==='hatch'||style==='fastback',offroad=style==='offroad',suv=style==='suv';
  const belt=sport?.45:truck?.55:.51;
  panel(profile([[-.5,.22],[-.5,belt*.88],[-.38,belt],[.30,belt],[.5,sport?.33:belt*.88],[.5,.22]],w,v.color));
  g.add(box(w*.95,.11,l*.96,'#26332e',0,.25,0));
  const configs={
   sedan:{base:[-.32,.29],roof:[-.19,.14],height:.93},limousine:{base:[-.37,.33],roof:[-.29,.21],height:.93},
-  hatch:{base:[-.44,.28],roof:[-.34,.13],height:.96},suv:{base:[-.42,.29],roof:[-.33,.19],height:.97},
+  fastback:{base:[-.44,.30],roof:[-.15,.11],height:.96},hatch:{base:[-.44,.28],roof:[-.34,.13],height:.96},suv:{base:[-.42,.29],roof:[-.33,.19],height:.97},
   van:{base:[-.46,.43],roof:[-.44,.30],height:.99},pickup:{base:[-.04,.34],roof:[0,.23],height:.98},
   angular:{base:[-.43,.38],roof:[-.09,-.08],height:.98},sport:{base:[-.30,.24],roof:[-.14,.06],height:.88},offroad:{base:[-.40,.27],roof:[-.37,.21],height:.98}
  };
@@ -38,13 +38,15 @@ export function carModel(v){
  if(a.roofRack){for(const side of [-1,1])g.add(box(.05,.09,l*.50,'#293b31',side*w*.33,h*1.03,-l*.08));for(const z of [-.25,.10])g.add(box(w*.7,.06,.06,'#293b31',0,h*1.07,l*z));}
  if(offroad){const spare=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.22,14),mat('#26312d'));spare.rotation.x=Math.PI/2;spare.position.set(0,h*.54,-l*.52);g.add(spare);for(let i=-2;i<=2;i++)g.add(box(.07,.26,.035,'#25362c',i*.13,h*.43,l*.51));}
  if(sport){g.add(box(w*.64,.13,.03,'#263830',0,h*.26,l*.51));for(const side of [-1,1])g.add(box(.025,.17,.46,'#263830',side*w*.503,h*.36,-l*.20));}
+ if(a.roofSpoiler){g.add(box(w*.8,.05,l*.08,v.color,0,h*.95,-l*.22));g.add(box(w*.85,.07,l*.05,'#1e2d2b',0,h*.61,-l*.45));g.add(box(w*.94,.10,l*.04,'#25332e',0,h*.22,-l*.49));}
+ if(a.boomerangLights){for(const side of [-1,1]){const lamp=box(.075,h*.23,.05,'#f26359',side*w*.43,h*.54,-l*.49);lamp.rotation.z=side*.35;g.add(lamp);g.add(box(w*.18,.055,.05,'#f26359',side*w*.35,h*.66,-l*.46));}}
  if(a.spoiler){g.add(box(w*.88,.05,.28,'#25362c',0,h*.92,-l*.42));for(const side of [-1,1])g.add(box(.06,.22,.06,'#25362c',side*w*.28,h*.82,-l*.42));}
  g.add(box(w*.26,.12,.035,'#e5e2ca',0,h*.26,-l*.51));
  const rear=-l/2+v.rearOverhangM,front=rear+v.wheelbaseM,r=a.wheelRadius||.35;
  for(const z of [rear,front])for(const side of [-1,1]){
   const pivot=new THREE.Group();pivot.position.set(side*v.trackM/2,r,z);
   const tire=new THREE.Mesh(new THREE.CylinderGeometry(r,r,offroad?.32:.24,16),mat('#202c25'));tire.rotation.z=Math.PI/2;tire.castShadow=true;pivot.add(tire);
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.57,r*.57,.26,12),mat(sport?'#c1b58d':'#a9b6aa'));hub.rotation.z=Math.PI/2;pivot.add(hub);g.add(pivot);if(z===front)g.userData.wheels.push(pivot);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.57,r*.57,.26,12),mat(a.blackWheels?'#333b3e':sport?'#c1b58d':'#a9b6aa'));hub.rotation.z=Math.PI/2;pivot.add(hub);g.add(pivot);if(z===front)g.userData.wheels.push(pivot);
  }
  return g;
 }

@@ -10,3 +10,20 @@
 }
 @media(max-height:500px) and (min-width:600px){.backup-label{bottom:186px}.mirror-label.center{top:0}}
 @media(max-width:600px){.first-person .mission,.first-person .hud-actions{margin-top:140px}}
+
+/* Driving is a multi-touch play surface; menus retain normal browser gestures. */
+button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+body.driving,body.driving #world,body.driving #ui,body.driving #ui *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+.has-touch .dashboard .gears,.has-touch .dashboard .brake-control,.has-touch .key-help{display:none}
+.has-touch .dashboard{min-width:0;width:150px;padding:10px 15px;gap:15px;justify-content:space-between}
+.has-touch .hud-bottom{width:auto;bottom:max(22px,env(safe-area-inset-bottom))}
+.has-touch .touch-controls{bottom:max(20px,env(safe-area-inset-bottom));left:max(20px,env(safe-area-inset-left));right:max(20px,env(safe-area-inset-right));gap:20px}
+.thumb-cluster{display:flex;flex-direction:column;gap:10px;width:186px;pointer-events:auto;background:#20372d40;padding:10px;border-radius:16px}
+.touch-gears{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.touch-gears button{min-height:44px;padding:8px;background:#edf0dcd9;color:#405542;font-size:18px}
+.thumb-cluster .pedals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.thumb-cluster .pedals button,.thumb-cluster .pedals button:last-child{height:82px;padding:12px 8px;min-width:0;border-radius:12px}
+.touch-handbrake{min-height:42px;font-size:11px;padding:10px;background:#d7ddc8;color:#304934;line-height:1.2}
+.touch-handbrake.on{background:#d6b477}
+@media(max-width:600px){.has-touch .hud-bottom{left:max(20px,env(safe-area-inset-left));bottom:calc(max(20px,env(safe-area-inset-bottom)) + 130px);transform:none}.has-touch .dashboard{width:112px;gap:9px;padding:9px 10px}.has-touch .speed{min-width:40px;font-size:25px}.has-touch .wheel-indicator{width:32px;height:32px;border-width:2px}.has-touch .wheel-indicator:before{top:13px;width:24px;height:2px}.has-touch .wheel-indicator:after{top:13px;height:13px;width:2px}.has-touch .touch-wheel{width:112px;height:112px}.thumb-cluster{width:174px;gap:8px;padding:8px}.thumb-cluster .pedals button,.thumb-cluster .pedals button:last-child{height:82px}}
+@media(max-height:500px) and (min-width:600px){.has-touch .touch-controls{bottom:max(12px,env(safe-area-inset-bottom))}.has-touch .hud-bottom{bottom:15px}.thumb-cluster{width:174px;padding:7px;gap:7px}.thumb-cluster .pedals button,.thumb-cluster .pedals button:last-child{height:64px}.touch-gears button{min-height:44px}.touch-handbrake{min-height:38px}.has-touch .touch-wheel{width:96px;height:96px}}

@@ -128,3 +128,17 @@ test('squirrels wait for an approach, dart across the aisle, and never cause a p
  sim.car=initialState(pose(-8,-7,90));for(let i=0;i<60*8;i++)sim.step({},1/60);
  assert.equal(squirrel.initialState,'following-route');assert.ok(squirrel.car.y<-12);assert.equal(sim.failure,null);assert.equal(sim.stats.contacts,0);
 });
+
+test('busy-lot NPC vehicles never overlap and Costco departures still leave the lot',()=>{
+ for(const id of ['costco','last-stop','leaving']){
+  const sim=new Simulation(scenarios.find(s=>s.id===id),getVehicle('builtin:large-truck'));
+  for(let tick=0;tick<180*60;tick++){
+   sim.step({},1/60);const drivers=sim.actors.filter(a=>a.kind==='driver'&&!a.removed);
+   for(let i=0;i<drivers.length;i++)for(let j=i+1;j<drivers.length;j++){
+    const a=drivers[i],b=drivers[j],av=getVehicle(a.prefab),bv=getVehicle(b.prefab);
+    assert.equal(overlap({...a.car,width:av.widthM,length:av.lengthM},{...b.car,width:bv.widthM,length:bv.lengthM}),false,`${id} tick ${tick}: ${a.id}/${b.id}`);
+   }
+  }
+  if(id==='costco')for(const actorId of ['tiny-departure','suitable-departure'])assert.equal(sim.actors.find(a=>a.id===actorId).removed,true,actorId+' clears exit');
+ }
+});

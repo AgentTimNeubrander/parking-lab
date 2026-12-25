@@ -41,12 +41,12 @@ On iPhone/iPad, open the published HTTPS URL in Safari and use Share → Add to 
 | Pause | Escape | Menu |
 | Predicted path / transparent body | G / I | Settings |
 
-A turns the steering wheel left and D turns it right in both gears. Reversing naturally changes the direction the vehicle rotates. W accelerates in the selected gear; S always brakes. Stop before shifting. Complete a parking objective by fitting the whole vehicle in the bay, selecting P and setting the parking brake. Touch controls appear on touch devices and can also be enabled in Settings.
+A turns the steering wheel left and D turns it right in both gears. Reversing naturally changes the direction the vehicle rotates. W accelerates in the selected gear; S always brakes. Stop before shifting. Complete a parking objective by fitting the whole vehicle in the bay, selecting P and setting the parking brake. Touch controls appear on touch devices and can also be enabled in Settings. R/D/P sit above the pedals; the parking brake is directly below them. Driving disables pinch zoom, text selection and long-press callouts, while menus retain normal browser gestures.
 
 ## Included
 
 - Rear-axle bicycle steering, wheelbase/overhang geometry, front wheel animation, friction and braking on dry pavement, rain, snow and ice, grades and storm gusts.
-- 16 vehicles with nine parameterized body styles: sedan, hatchback, SUV, pickup, van, sports car, off-roader, angular pickup and limousine. Parked vehicles use their real catalog dimensions. First person includes a cockpit, mirrors and an equipped reverse camera.
+- 17 vehicles with ten parameterized body styles: sedan, hatchback, SUV, pickup, van, sports car, off-roader, angular pickup, limousine and fastback. Ian’s Whip is a red Civic-inspired fastback with dark wheels and a roof spoiler. Parked vehicles use their real catalog dimensions. First person includes a cockpit, mirrors and an equipped reverse camera.
 - Overview, top-down, chase and first person cameras. Expert restricts external views and coaching.
 - Full campaign runs, unlocked stage practice, persistent stage completion, safe-driving score, vehicle repair-price factors, randomized next-stop and run-long modifiers, vehicle-change cards that switch the car, prestige and ascension tracked separately per campaign revision.
 - Authored pedestrian and vehicle routes, approach-triggered darting squirrels, delayed departures and traffic triggers. Entry positions clear traffic, and NPC drivers yield to a stationary player. Relaxed permits retries without ending the run; Standard and Expert distinguish stage and run-ending incidents.
@@ -60,7 +60,7 @@ The design is in [BUILD_SPEC.md](BUILD_SPEC.md). [CONTENT_FORMAT.md](CONTENT_FOR
 
 Automated tests cover steering signs with an idle controller, vehicle silhouettes/dimensions, collisions, gear interlocks, reverse steering, braking, complete-body parking, scoring, progression, modifiers, imports, clear default spawns, goal clearances and the Costco departure. Browser checks cover keyboard driving, stage completion, card selection, the lab, cockpit/mirrors and narrow/iPad-sized layouts.
 
-Physical Xbox and iPad 9 hardware performance remain to be checked. The simulation is an intuitive parking playground, not a calibrated driving simulator. NPCs follow authored routes; they do not perform general traffic planning or negotiate with each other. Mirrors are persistent viewing panels, and coaching is currently a brief idle nudge rather than the full adaptive escalation described in the design. Keyboard rebinding and more detailed vehicle interiors remain polish work. Imported layouts need a driving test: schema validity cannot establish maneuver reachability.
+Physical Xbox and iPad 9 hardware performance remain to be checked. The simulation is an intuitive parking playground, not a calibrated driving simulator. NPCs follow authored routes and stop before overlapping another vehicle; they do not perform general traffic planning. Busy-lot through traffic uses a separate one-way lane. Mirrors are persistent viewing panels, and coaching is currently a brief idle nudge rather than the full adaptive escalation described in the design. Keyboard rebinding and more detailed vehicle interiors remain polish work. Imported layouts need a driving test: schema validity cannot establish maneuver reachability.
 
 ## Code map
 
@@ -72,3 +72,5 @@ Physical Xbox and iPad 9 hardware performance remain to be checked. The simulati
 - `src/content.js`: JSON schema, validation and scenario overrides.
 - `src/app.js`, `src/style.css`: UI, lab/editor and game flow.
 - `scripts/`: standalone bundling and local serving.
+
+Built-in content updates preserve earned progress and run score. A saved unfinished stop from an older built-in version restarts on its updated layout, avoiding stale traffic positions. Imported runs retain their own content snapshots.

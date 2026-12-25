@@ -43,3 +43,32 @@ test('vehicle meshes retain their dimensions and distinct parametric silhouettes
  assert.ok(new Set(parked.map(o=>o.prefab)).size>=6);
  for(const o of parked){assert.equal(o.widthM,getVehicle(o.prefab).widthM);assert.equal(o.lengthM,getVehicle(o.prefab).lengthM);}
 });
+
+test('driving blocks Safari gestures, retains menu gestures, and releases independent touch pointers safely',()=>{
+ const old=Object.fromEntries(['window','document','navigator'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
+ const win=new EventTarget(),doc=new EventTarget();
+ for(const [key,value]of Object.entries({window:win,document:doc,navigator:{getGamepads:()=>[]}}))Object.defineProperty(globalThis,key,{configurable:true,value});
+ try{
+  const input=new Input(()=>{});
+  for(const name of ['gesturestart','gesturechange','touchmove','selectstart','contextmenu']){
+   input.driving=true;const play=new Event(name,{cancelable:true});doc.dispatchEvent(play);assert.equal(play.defaultPrevented,true,name);
+   input.driving=false;const menu=new Event(name,{cancelable:true});doc.dispatchEvent(menu);assert.equal(menu.defaultPrevented,false,name+' menu');
+  }
+  const element=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){}},setPointerCapture(){},getBoundingClientRect:()=>({left:0,width:100})});
+  const brake={...element(),dataset:{pedal:'brake'}},wheel=element();
+  input.bindTouch({querySelectorAll:()=>[brake],querySelector:()=>wheel});
+  const pointer=(id,x=50)=>({pointerId:id,clientX:x,preventDefault(){}});
+  brake.onpointerdown(pointer(1));brake.onpointerdown(pointer(2));brake.onpointerup(pointer(1));assert.equal(input.read(1/60).brake,1);
+  brake.onlostpointercapture(pointer(2));assert.equal(input.read(1/60).brake,0);
+  wheel.onpointerdown(pointer(3,0));assert.equal(input.read(1/60).steer,-1);
+  wheel.onpointermove(pointer(3,50));assert.equal(input.read(1/60).steer,0);assert.equal(input.read(1/60).analogSteer,true);
+  wheel.onpointercancel(pointer(3));assert.equal(input.read(1/60).steer,0);
+  input.keys.add('KeyD');assert.equal(input.read(1/60).steer,1);
+ }finally{for(const [key,descriptor]of Object.entries(old)){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}}
+});
+
+test("Ian's Whip is a red fastback with the photo-inspired details",()=>{
+ const civic=getVehicle('builtin:ians-whip');assert.equal(civic.name,"Ian's Whip");assert.equal(civic.class,'hatchback');assert.equal(civic.color,'#c92332');assert.equal(civic.appearance.style,'fastback');
+ assert.equal(civic.appearance.blackWheels,true);assert.equal(civic.appearance.roofSpoiler,true);assert.equal(civic.appearance.boomerangLights,true);
+ assert.ok(civic.wheelbaseM<civic.lengthM);assert.ok(carModel(civic).children.length>20);
+});
